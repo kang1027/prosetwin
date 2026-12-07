@@ -16,6 +16,11 @@ class PackageTest(unittest.TestCase):
             code = vp.main()
         self.assertEqual(code, 0, out.getvalue())
 
+    def test_tracked_files_include_korean_paths(self):
+        files = vp.tracked_files()
+        self.assertTrue(all(f.is_file() or f.is_symlink() for f in files))
+        self.assertTrue(any(f.name == "경력.md" for f in files))
+
     def test_frontmatter_rejects_yaml_breaking_values(self):
         with self.assertRaises(ValueError):
             vp.frontmatter("---\nname: x\ndescription: 입력: JSON\n---\n")

@@ -53,9 +53,10 @@ def frontmatter(text):
 
 def tracked_files():
     try:
-        out = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=ROOT, capture_output=True,
-                             text=True, check=True).stdout
-        return [ROOT / p for p in out.splitlines() if p]
+        # -z: 한글 경로를 따옴표와 8진수로 바꾸지 않고 그대로 받는다.
+        out = subprocess.run(["git", "ls-files", "-z", "-co", "--exclude-standard"], cwd=ROOT, capture_output=True,
+                             check=True).stdout.decode("utf-8")
+        return [ROOT / p for p in out.split("\0") if p]
     except (OSError, subprocess.CalledProcessError):
         return [p for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts]
 
@@ -120,7 +121,10 @@ def main():
         terms = [t.strip() for t in PRIVATE_LIST.read_text(encoding="utf-8").splitlines()
                  if t.strip() and not t.startswith("#")]
     for path in tracked_files():
-        if not path.is_file() or path.suffix in (".png", ".jpg", ".gif", ".ico"):
+        if path.is_symlink() or path.suffix in (".png", ".jpg", ".gif", ".ico"):
+            continue
+        if not path.is_file():
+            problems.append("%s: 목록에 있는데 파일이 아님" % path.relative_to(ROOT))
             continue
         try:
             text = path.read_text(encoding="utf-8")
