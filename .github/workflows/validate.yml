@@ -15,20 +15,19 @@ jobs:
       matrix:
         python: ["3.9", "3.12"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
+      - uses: actions/checkout@v5
+      # 새 러너 이미지에는 Python 3.9가 없어서 uv로 받는다.
+      - uses: astral-sh/setup-uv@v6
       - name: 테스트
-        run: python3 -m unittest discover -s tests -t . -v
+        run: uv run --no-project --python ${{ matrix.python }} python -m unittest discover -s tests -t . -v
       - name: 패키지 검사
-        run: python3 tools/validate_package.py
+        run: uv run --no-project --python ${{ matrix.python }} python tools/validate_package.py
 
   install:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: 스킬 탐지 (Skills CLI)
