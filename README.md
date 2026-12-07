@@ -13,7 +13,7 @@ npx skills add kang1027/prosetwin
 
 ## 왜 만들었나
 
-"AI 티 제거" 스킬은 대개 모두에게 같은 규칙을 적용합니다. 그런데 AI 티가 안 나는 글과 **내가 쓴 것 같은 글**은 다릅니다. 내 지원서는 문장을 "~했는데", "~했고,"로 길게 잇는데 범용 규칙은 문장을 짧게 끊으라고 하고, 내가 자주 쓰는 말버릇을 AI 표현으로 지우기도 합니다.
+"AI 티 제거" 스킬은 대개 모두에게 같은 규칙을 적용합니다. 그런데 AI 티가 안 나는 글과 **내가 쓴 것 같은 글**은 다릅니다. 내 지원서는 문장을 "~했는데", "~했고,"로 길게 잇는데, 범용 규칙으로 고치면 연결어미 뒤 쉼표를 지워 문장을 끊거나 의견 문장을 단정으로 바꾸기도 합니다.
 
 prosetwin은 기준을 내 글에서 가져옵니다.
 
@@ -138,7 +138,7 @@ rules = check.load_rules("apply", pack="/path/to/pack")
 issues = check.check_text(text, rules)   # [(등급, 줄, 코드, 설명, 문장 조각), ...]
 ```
 
-[Kang Twin](https://github.com/kang1027/kangtwin)이 이 방식으로 prosetwin을 쓰는 첫 프로젝트입니다.
+[Kang Twin](https://github.com/kang1027/kangtwin)이 이 방식으로 prosetwin을 쓸 첫 프로젝트입니다(전환 준비 중). prosetwin의 점검기는 Kang Twin의 기존 점검기와 같은 글에서 같은 결과를 내도록 맞췄습니다.
 
 ## 한계
 
