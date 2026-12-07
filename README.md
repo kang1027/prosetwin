@@ -138,7 +138,7 @@ rules = check.load_rules("apply", pack="/path/to/pack")
 issues = check.check_text(text, rules)   # [(등급, 줄, 코드, 설명, 문장 조각), ...]
 ```
 
-[Kang Twin](https://github.com/kang1027/kangtwin)이 이 방식으로 prosetwin을 쓸 첫 프로젝트입니다(전환 준비 중). prosetwin의 점검기는 Kang Twin의 기존 점검기와 같은 글에서 같은 결과를 내도록 맞췄습니다.
+[Kang Twin](https://github.com/kang1027/kangtwin)이 이 방식으로 prosetwin을 쓰는 첫 프로젝트입니다. 대필 단계가 `prosetwin-write`·`prosetwin-review`를 headless로 부르고, 점검기를 Python에서 바로 불러 씁니다. 옮기기 전에 Kang Twin의 기존 점검기와 같은 글에서 같은 결과가 나오는지 맞췄습니다.
 
 ## 한계
 
