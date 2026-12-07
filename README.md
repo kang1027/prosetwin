@@ -1,6 +1,6 @@
 # prosetwin
 
-내가 직접 쓴 한국어 글로 **말투 하네스**를 만들고, AI가 그 기준대로 쓰고 점검하고 검토하고 배우게 하는 에이전트 스킬 묶음입니다.
+내가 직접 쓴 한국어 글로 말투 기준(가이드, 점검 규칙, 견본)을 만들고, AI가 그 기준대로 쓰게 하는 에이전트 스킬 묶음입니다. 쓴 글은 스크립트로 점검하고, 내가 고친 기록에서 규칙을 조금씩 늘려 갑니다.
 
 [![validate](https://github.com/kang1027/prosetwin/actions/workflows/validate.yml/badge.svg)](https://github.com/kang1027/prosetwin/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -9,21 +9,21 @@
 npx skills add kang1027/prosetwin
 ```
 
-> v0.1은 한국어 전용이고, 공개 전 버전입니다. 스킬 형식은 [Agent Skills](https://agentskills.io/)를 따릅니다.
+> v0.1은 한국어 전용이고, 스킬 형식은 [Agent Skills](https://agentskills.io/)를 따릅니다.
 
 ## 왜 만들었나
 
-"AI 티 제거" 스킬은 대개 모두에게 같은 규칙을 적용합니다. 그런데 AI 티가 안 나는 글과 **내가 쓴 것 같은 글**은 다릅니다. 내 지원서는 문장을 "~했는데", "~했고,"로 길게 잇는데, 범용 규칙으로 고치면 연결어미 뒤 쉼표를 지워 문장을 끊거나 의견 문장을 단정으로 바꾸기도 합니다.
+"AI 티 제거" 스킬은 대개 모두에게 같은 규칙을 적용하는데, AI 티가 안 나는 글과 **내가 쓴 것 같은 글**은 다릅니다. 문장을 "~했는데", "~했고,"로 길게 잇는 게 버릇인 사람의 글을 범용 규칙으로 고치면, 연결어미 뒤 쉼표를 지워 문장을 끊거나 의견 문장을 단정으로 바꾸기도 해서, 그 사람에게는 오히려 덜 자기 글처럼 읽힙니다.
 
 prosetwin은 기준을 내 글에서 가져옵니다.
 
 1. 내가 쓴 글(코퍼스)을 스크립트로 재서 문장 길이, 문장 잇기 비율, 말버릇 밀도를 숫자로 냅니다.
 2. 그 숫자로 레지스터(블로그, 지원서, 메일처럼 글의 종류)마다 **가이드**와 **점검 규칙**을 만듭니다.
-3. AI는 가이드와 내 견본을 읽고 쓰고, 스크립트가 규칙으로 점검하고, 쓴 적 없는 눈이 사실과 말투를 검토합니다.
+3. AI가 가이드와 내 견본을 읽고 쓰면, 스크립트가 규칙으로 점검하고, 초안을 쓰지 않은 별도 AI 호출이 사실과 말투를 검토합니다.
 4. 내가 고친 자리는 **수정 기록**으로 남고, 거기서 다음 규칙 후보가 나옵니다.
-5. 가끔 **블라인드 테스트**로 내가 클론의 글을 내 글로 착각하는지 봅니다.
+5. 가끔 **블라인드 테스트**로 AI가 쓴 글과 내 글을 섞어 놓고, 내가 가려내는지 봅니다.
 
-가이드에 적는 숫자와 점검기가 쓰는 숫자는 같은 측정 코드에서 나옵니다. 가이드에는 "60~75%"라고 적어 놓고 점검기는 다른 방식으로 세는 식의 어긋남을 막기 위해서입니다.
+가이드에 적는 숫자와 점검기가 쓰는 숫자는 같은 측정 코드에서 나오게 했는데, 가이드에는 문장 잇기 비율을 "60~75%"라고 적어 놓고 점검기는 다른 방식으로 세서 숫자가 어긋난 적이 있었기 때문입니다.
 
 ## 예시
 
@@ -41,7 +41,7 @@ WARN     1 [not-mine] '다양한': 내 글에 한 번도 안 나온 표현 | 저
 WARN     1 [not-mine] '원활한': 내 글에 한 번도 안 나온 표현 | 저는 이용자 중심의 검색 경험에 깊이 공감합니다. 열정을 가지고 검색 품질 향상에 기여하겠습니다. 이를 통해 다양한 이용자가 
 ```
 
-`cliche`는 윤하린이 AI 초안을 고친 수정 기록에서 나온 규칙이고, `not-mine`은 윤하린의 코퍼스에 한 번도 나오지 않은 표현입니다. 다른 사람의 팩에서는 같은 문장이 걸리지 않을 수 있습니다.
+`cliche`는 윤하린이 AI 초안을 고친 수정 기록에서 나온 규칙이고, `not-mine`은 윤하린의 코퍼스에 한 번도 나오지 않은 표현이라, 다른 사람의 팩에서는 같은 문장이 걸리지 않을 수 있습니다.
 
 ## 설치
 
@@ -64,7 +64,7 @@ Claude Code, Codex, Cursor 등 [Skills CLI](https://github.com/vercel-labs/skill
 
 ### 직접 복사
 
-`skills/` 아래 폴더를 에이전트의 스킬 폴더(예: `~/.claude/skills/`)로 복사합니다. 스킬마다 필요한 스크립트가 그 폴더 안에 들어 있습니다.
+`skills/` 아래 폴더를 에이전트의 스킬 폴더(예: `~/.claude/skills/`)로 복사하면 되고, 스킬마다 필요한 스크립트는 그 폴더 안에 들어 있습니다.
 
 ### 필요한 것
 
@@ -80,9 +80,9 @@ Claude Code, Codex, Cursor 등 [Skills CLI](https://github.com/vercel-labs/skill
 3. **점검**: "방금 쓴 거 내 규칙으로 점검해 줘" → `prosetwin-check`
 4. **검토**: "사실이랑 말투 다른 눈으로 검토해 줘" → `prosetwin-review`
 5. **배우기**: "초안을 이렇게 고쳤어, 기록하고 규칙 후보 뽑아 줘" → `prosetwin-learn`
-6. **블라인드 테스트**: "클론이 나처럼 쓰는지 시험해 보자" → `prosetwin-blind`
+6. **블라인드 테스트**: "AI가 나처럼 쓰는지 시험해 보자" → `prosetwin-blind`
 
-팩은 `~/prosetwin`에 만들어집니다. 다른 곳에 두려면 환경 변수 `PROSETWIN_PACK`을 지정합니다.
+팩은 `~/prosetwin`에 만들어지는데, 다른 곳에 두려면 환경 변수 `PROSETWIN_PACK`을 지정합니다.
 
 | 스킬 | 하는 일 | 스크립트 | 상태 |
 |---|---|---|---|
@@ -91,11 +91,11 @@ Claude Code, Codex, Cursor 등 [Skills CLI](https://github.com/vercel-labs/skill
 | `prosetwin-check` | 규칙 파일로 점검 | `check.py` | 테스트됨 |
 | `prosetwin-review` | 사실·심사 기준·말투 검토, 고치지 않음 | 없음 | 예시 팩으로 확인함 |
 | `prosetwin-learn` | 초안↔최종본 수정 기록, 규칙 후보 | `edits.py` | 스크립트는 테스트됨, 대화 흐름은 실험 |
-| `prosetwin-blind` | 내 글과 클론 섞어 가려내기 | `blind.py` | 스크립트는 테스트됨, 대화 흐름은 실험 |
+| `prosetwin-blind` | 내 글과 AI 글을 섞어 가려내기 | `blind.py` | 스크립트는 테스트됨, 대화 흐름은 실험 |
 
 ## 팩 구조
 
-팩은 내 컴퓨터의 폴더 하나입니다. 저장소에는 들어가지 않습니다.
+팩은 내 컴퓨터의 폴더 하나이고, 저장소에는 들어가지 않습니다.
 
 ```text
 ~/prosetwin/
@@ -116,14 +116,14 @@ Claude Code, Codex, Cursor 등 [Skills CLI](https://github.com/vercel-labs/skill
 ## 원칙
 
 - **판단은 스킬, 숫자는 스크립트.** 측정·점검·수정률·블라인드 채점은 결정적인 스크립트가 합니다.
-- **내 글이 내 규칙에 걸리면 규칙이 틀린 것입니다.** 규칙 초안의 기준선은 코퍼스에서 가장 끝 값보다 여유를 두고 긋고, 테스트가 예시 팩 코퍼스로 이를 확인합니다.
+- **내 글이 내 규칙에 걸리면 규칙이 틀린 것입니다.** 규칙 초안의 기준선은 코퍼스의 최솟값·최댓값보다 여유를 두고 긋고, 테스트가 예시 팩 코퍼스로 이를 확인합니다.
 - **승인 없이 바꾸지 않습니다.** 가이드와 규칙은 내가 승인할 때만 바뀝니다. learn은 후보만 냅니다.
 - **없는 사실은 쓰지 않습니다.** 사실 노트에 없는 숫자와 이름은 `unknowns`로 돌려줍니다.
-- **견본에도 등급이 있습니다.** 내가 직접 쓰거나(`own`) 문장 단위로 고친(`edited`) 글만 말투 기준이고, AI가 쓰고 승인만 한 글(`approved`)은 구성만 참고합니다.
+- **견본에도 등급이 있습니다.** 내가 직접 쓰거나(`own`) 문장 단위로 고친(`edited`) 글만 말투 기준이고, AI가 쓰고 내가 승인만 한 글(`approved`)은 구성만 참고합니다.
 
 ## 다른 프로그램에서 부르기
 
-`prosetwin-write`와 `prosetwin-review`는 입력 JSON을 붙여 부르면 JSON 하나로 답합니다. 파일은 읽기만 하므로 읽기 도구만 허용해 headless로 돌릴 수 있습니다.
+`prosetwin-write`와 `prosetwin-review`는 입력 JSON을 붙여 부르면 JSON 하나로 답하고, 파일은 읽기만 하므로 읽기 도구만 허용해 headless로 돌릴 수 있습니다.
 
 ```bash
 claude -p '/prosetwin-write write 입력: {"pack": "/path/to/pack", "register": "apply", "guide": "registers/apply.md", "exemplars": ["exemplars/apply-a.md"], "sources": ["facts/경력.md"], "brief": "지원 동기 문항, 500자", "length": 500}' \
@@ -138,7 +138,7 @@ rules = check.load_rules("apply", pack="/path/to/pack")
 issues = check.check_text(text, rules)   # [(등급, 줄, 코드, 설명, 문장 조각), ...]
 ```
 
-[Kang Twin](https://github.com/kang1027/kangtwin)이 이 방식으로 prosetwin을 쓰는 첫 프로젝트입니다. 대필 단계가 `prosetwin-write`·`prosetwin-review`를 headless로 부르고, 점검기를 Python에서 바로 불러 씁니다. 옮기기 전에 Kang Twin의 기존 점검기와 같은 글에서 같은 결과가 나오는지 맞췄습니다.
+[Kang Twin](https://github.com/kang1027/kangtwin)이 이 방식으로 prosetwin을 쓰는 첫 프로젝트인데, 대필 단계가 `prosetwin-write`·`prosetwin-review`를 headless로 부르고, 점검기를 Python에서 바로 불러 씁니다. prosetwin으로 옮기기 전에 Kang Twin의 기존 점검기와 같은 글에서 같은 결과가 나오는지 맞췄습니다.
 
 ## 한계
 
@@ -148,7 +148,7 @@ issues = check.check_text(text, rules)   # [(등급, 줄, 코드, 설명, 문장
 
 ## 기여
 
-[CONTRIBUTING.md](CONTRIBUTING.md)를 봐 주세요. 실제 사람의 글은 예시나 테스트에 넣지 않습니다.
+기여 방법은 [CONTRIBUTING.md](CONTRIBUTING.md)에 있고, 실제 사람의 글은 예시나 테스트에 넣지 않습니다.
 
 ## 라이선스
 
