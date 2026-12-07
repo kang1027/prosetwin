@@ -1,0 +1,45 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: 테스트
+        run: python3 -m unittest discover -s tests -t . -v
+      - name: 패키지 검사
+        run: python3 tools/validate_package.py
+
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 스킬 탐지 (Skills CLI)
+        run: |
+          out=$(npx --yes skills@1.10.1 add . --list 2>&1)
+          echo "$out"
+          for s in build write check review learn blind; do
+            echo "$out" | grep -q "prosetwin-$s" || { echo "prosetwin-$s를 못 찾음"; exit 1; }
+          done
+          if echo "$out" | grep -q "SKILLS_SKILL_SKIPPED"; then exit 1; fi
+      - name: 플러그인 검증 (Claude Code)
+        run: |
+          npm install --global @anthropic-ai/claude-code@2.1.337
+          claude plugin validate .
