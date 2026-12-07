@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "prosetwin",
+  "owner": {
+    "name": "kang1027",
+    "url": "https://github.com/kang1027"
+  },
+  "description": "prosetwin을 Claude Code 플러그인으로 설치한다.",
+  "plugins": [
+    {
+      "name": "prosetwin",
+      "description": "내가 쓴 한국어 글로 말투 하네스를 만들고, 그 기준으로 쓰고 점검하고 검토하고 배우는 스킬 묶음",
+      "version": "0.1.0",
+      "source": "./",
+      "license": "MIT",
+      "keywords": ["korean", "writing", "voice", "style"]
+    }
+  ]
+}
