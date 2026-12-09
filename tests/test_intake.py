@@ -75,6 +75,14 @@ class IntakeTest(unittest.TestCase):
             self.assertEqual(ck.check_text(dest.read_text(encoding="utf-8"), rules), [])
             self.assertEqual(ik.add(pack, "mail", [MAIL])[0].name, "보낸메일-도서관-협조-2.md")
 
+    def test_add_creates_new_pack(self):
+        with tempfile.TemporaryDirectory() as d:
+            pack = Path(d, "new", "pack")
+            ik.add(pack, "mail", [MAIL])
+            self.assertEqual(json.loads((pack / "pack.json").read_text(encoding="utf-8"))["registers"],
+                             {"mail": {"style": "formal"}})
+            self.assertTrue((pack / "corpus" / "mail" / "보낸메일-도서관-협조.md").is_file())
+
     def test_add_refuses_other_style(self):
         with tempfile.TemporaryDirectory() as d:
             with self.assertRaises(SystemExit):

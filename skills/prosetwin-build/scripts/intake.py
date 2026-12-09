@@ -199,8 +199,9 @@ def add(pack, register, paths, style=None, force=False):
             raise SystemExit("%s: 문체(%s)가 %s 레지스터(%s)와 다름. 보류하거나, 사용자가 원하면 --force"
                              % (p.name, _style_label(r), register, "습니다체" if want == "formal" else "~다체"))
         plan.append((p, strip_mail(text)[0]))
-    if reg is None:
-        data["registers"][register] = {"style": want}
+    pack.mkdir(parents=True, exist_ok=True)
+    if reg is None or not (pack / "pack.json").is_file():
+        data["registers"].setdefault(register, {"style": want})
         write_pack(pack, data)
     folder = pack / "corpus" / register
     folder.mkdir(parents=True, exist_ok=True)

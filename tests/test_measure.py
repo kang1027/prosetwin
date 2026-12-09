@@ -37,9 +37,10 @@ class MeasureTest(unittest.TestCase):
         for register, style, signature in (("apply", "formal", None), ("blog", "plain", sig)):
             d = docs(register)
             s = ms.measure_docs(d, style, signature)["summary"]
-            rules = ms.draft_rules(s, register, ms.absent_phrases(d, ["다양한", "반납"]), signature)
+            rules = ms.draft_rules(s, register, ms.absent_phrases(d, ["다양한", "반납", "할 수 있었습니다"]), signature)
             ck.validate_rules(rules)
-            self.assertEqual(rules["rules"][0]["words"], ["다양한"])
+            want = ["다양한", "할 수 있었습니다"] if style == "formal" else ["다양한"]
+            self.assertEqual(rules["rules"][0]["words"], want)
             for name, text in d:
                 self.assertEqual(ck.check_text(text, rules), [], name)
 
