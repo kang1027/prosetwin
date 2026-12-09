@@ -58,7 +58,7 @@ class MeasureTest(unittest.TestCase):
 
     def test_cli_writes_draft(self):
         with tempfile.TemporaryDirectory() as d:
-            out = Path(d, "apply.rules.json")
+            out = Path(d, "registers", "apply.rules.json")
             with redirect_stdout(io.StringIO()) as buf:
                 self.assertEqual(ms.main(["--pack", str(PACK), "--register", "apply", "--json",
                                           "--draft-rules", str(out)]), 0)
