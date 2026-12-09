@@ -100,6 +100,24 @@ class IntakeTest(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 ik.add(Path(d, "y"), "apply", msgs, style="polite")
 
+    def test_fits_follow_pack_styles(self):
+        msg = (PACK / "corpus" / "message" / "2026-07-커피챗-요청.md").read_text(encoding="utf-8")
+        formal_msg = {"apply": {"style": "formal"}, "message": {"style": "formal"}}
+        self.assertEqual(ik.scan_text(msg, pack_registers=formal_msg)["fits"],
+                         ["mail", "message-polite", "blog"])
+        both = dict(formal_msg, **{"message-polite": {"style": "polite"}})
+        self.assertEqual(ik.scan_text(msg, pack_registers=both)["fits"], ["message-polite", "mail", "blog"])
+        self.assertEqual(ik.scan_text(MAIL.read_text(encoding="utf-8"), pack_registers=formal_msg)["fits"],
+                         ["apply", "message", "mail"])
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "pack.json").write_text(json.dumps({"registers": formal_msg}), encoding="utf-8")
+            r = ik.scan([PACK / "corpus" / "message"], d)
+            self.assertTrue(all("message-polite" in x["fits"] for x in r))
+            ik.add(d, "message-polite", [PACK / "corpus" / "message"])
+            regs = json.loads(Path(d, "pack.json").read_text(encoding="utf-8"))["registers"]
+            self.assertEqual(regs["message-polite"], {"style": "polite"})
+            self.assertEqual(regs["message"], {"style": "formal"})
+
     def test_add_refuses_other_style(self):
         with tempfile.TemporaryDirectory() as d:
             with self.assertRaises(SystemExit):
