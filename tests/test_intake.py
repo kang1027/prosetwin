@@ -27,7 +27,7 @@ class IntakeTest(unittest.TestCase):
                 r = ik.scan_text(text)
                 self.assertEqual(r["style"], style, name)
                 self.assertEqual((r["sentences"], r["chars"]), (m["sentences"], m["prose_chars"]), name)
-                self.assertEqual(r["fits"], [k for k, v in ik.REGISTERS.items() if v == style])
+                self.assertEqual(r["fits"], [k for k, v in ik.REGISTERS.items() if style in v])
 
     def test_corpus_is_not_stripped(self):
         for register in ("apply", "blog"):
@@ -45,8 +45,14 @@ class IntakeTest(unittest.TestCase):
         self.assertEqual((r["style"], r["sentences"], r["chars"]), ("formal", 9, 324))
         self.assertEqual(r["endings"], {"formal": 9})
 
-    def test_mixed_style(self):
+    def test_polite_allows_formal(self):
         text = "회의 자료를 보냈습니다.\n일정은 다음 주예요.\n확인 부탁드립니다.\n장소는 3층이에요.\n"
+        r = ik.scan_text(text)
+        self.assertEqual(r["style"], "polite")
+        self.assertEqual(r["fits"], ["mail", "message", "blog"])
+
+    def test_mixed_style(self):
+        text = "회의 자료를 보냈다.\n일정은 다음 주예요.\n확인 부탁드립니다.\n장소는 3층이다.\n"
         r = ik.scan_text(text)
         self.assertEqual(r["style"], "mixed")
         self.assertEqual(r["fits"], [])
@@ -82,6 +88,15 @@ class IntakeTest(unittest.TestCase):
             self.assertEqual(json.loads((pack / "pack.json").read_text(encoding="utf-8"))["registers"],
                              {"mail": {"style": "formal"}})
             self.assertTrue((pack / "corpus" / "mail" / "보낸메일-도서관-협조.md").is_file())
+
+    def test_add_takes_style_from_sources(self):
+        with tempfile.TemporaryDirectory() as d:
+            msgs = sorted((PACK / "corpus" / "message").glob("*.md"))
+            ik.add(d, "message", msgs)
+            reg = json.loads(Path(d, "pack.json").read_text(encoding="utf-8"))["registers"]["message"]
+            self.assertEqual(reg, {"style": "polite"})
+            with self.assertRaises(SystemExit):
+                ik.add(Path(d, "x"), "message", [msgs[0], MAIL])
 
     def test_add_refuses_other_style(self):
         with tempfile.TemporaryDirectory() as d:
