@@ -13,8 +13,9 @@
 }
 ```
 
-- `style`: `plain`(~다체) 또는 `formal`(습니다체). 종결 어미 판정과 문장을 세는 방식이 달라진다.
+- `style`: `plain`(~다체), `formal`(습니다체), `polite`(해요체). 종결 어미 판정과 문장을 세는 방식이 달라진다.
   - `formal`: 습니다체가 아닌 종결(~다, 해요체, ~함/~됨)이 ERROR. 목록 줄과 `기간: 3주` 같은 라벨 줄은 문장 길이·문장 잇기 비율에서 뺀다. 줄 전체가 괄호인 메모 줄은 건너뛴다.
+  - `polite`: 해요체와 습니다체 종결을 둘 다 허용한다. ~다, ~함/~됨이 ERROR, 반말로 보이는 종결(~했어, ~거든, ~할게 등)이 WARN(코드 `banmal`). 문장을 세는 방식과 쓸 수 있는 `limits`는 `formal`과 같다.
   - `plain`: 습니다체와 해요체가 ERROR, 본문 문장이 ~함/~임/~됨으로 끝나면 WARN. `>` 인용 줄과 표는 건너뛴다.
 - 두 문체 모두 제목, 코드 블록, frontmatter, 따옴표 안(남의 말)은 보지 않는다.
 
@@ -40,7 +41,7 @@
 
 | 키 | 문체 | 모양 | 뜻 |
 |---|---|---|---|
-| `em_dash` | 둘 다 | `"ERROR"` 또는 `"WARN"` | 긴 줄표(—, –) |
+| `em_dash` | 모두 | `"ERROR"` 또는 `"WARN"` | 긴 줄표(—, –) |
 | `bold_label` | plain | 등급 | `- **라벨:**` 목록 |
 | `hedge` | plain | `{"max": 1}` | 한 문단의 추측형 끝맺음 수 (WARN) |
 | `short_run` | plain | `{"run": 3, "chars": 20}` | 20자 이하 단문이 3개 연달아 (WARN) |
@@ -51,14 +52,14 @@
 | `bold` | plain | `{"max": 5}` | 굵게 쓴 횟수 (WARN) |
 | `hanja` | plain | `{"max": 2}` | 한자 병기 수 (WARN) |
 | `word_counts` | plain | `[{"word", "max", "code", "message"}]` | 단어별 횟수 (WARN). message에 `{word}`, `{n}` |
-| `connectors` | 둘 다 | `{"words": [...], "max": N}` | 연결어별 횟수 (WARN). plain은 단어 앞이 공백·괄호일 때만 셈 |
-| `rhythm` | 둘 다 | `{"min_sentences", "min", "max", "typical"}` | 문장 평균 글자 수 (WARN) |
-| `long_sentence` | formal | `{"max": 120}` | 한 문장 글자 수 (WARN, 코드 `long`) |
-| `contrast` | formal | `{"word": "아니라", "max": 3}` | 한 섹션의 대비 표현 수 (WARN) |
-| `flat_run` | formal | `{"run": 3}` | 이어 주는 말 없는 문장이 한 줄에 `run`개 연달아 (ERROR) |
-| `linking` | formal | `{"min_sentences": 8, "min_ratio", "typical"}` | 문장 안에서 두 생각을 이은 문장 비율 (ERROR) |
-| `thing` | formal | `{"min_chars": 300, "max_per_1000"}` | '것' 밀도 (WARN) |
-| `greeting` | formal | `{"text", "message"}` | 첫 본문 줄에 인사가 있는지 (WARN) |
+| `connectors` | 모두 | `{"words": [...], "max": N}` | 연결어별 횟수 (WARN). plain은 단어 앞이 공백·괄호일 때만 셈 |
+| `rhythm` | 모두 | `{"min_sentences", "min", "max", "typical"}` | 문장 평균 글자 수 (WARN) |
+| `long_sentence` | formal, polite | `{"max": 120}` | 한 문장 글자 수 (WARN, 코드 `long`) |
+| `contrast` | formal, polite | `{"word": "아니라", "max": 3}` | 한 섹션의 대비 표현 수 (WARN) |
+| `flat_run` | formal, polite | `{"run": 3}` | 이어 주는 말 없는 문장이 한 줄에 `run`개 연달아 (ERROR) |
+| `linking` | formal, polite | `{"min_sentences": 8, "min_ratio", "typical"}` | 문장 안에서 두 생각을 이은 문장 비율 (ERROR) |
+| `thing` | formal, polite | `{"min_chars": 300, "max_per_1000"}` | '것' 밀도 (WARN) |
+| `greeting` | formal, polite | `{"text", "message"}` | 첫 본문 줄에 인사가 있는지 (WARN) |
 
 `typical`은 코퍼스의 보통 범위(글마다 잰 값의 사분위)로, 메시지에 "내 글은 ~"로 나온다. 판정에는 `min`, `max`, `min_ratio`, `low`, `high`만 쓴다.
 

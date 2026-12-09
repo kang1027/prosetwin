@@ -1,6 +1,6 @@
 ---
 register: <레지스터>
-style: <plain|formal>
+style: <plain|formal|polite>
 measured: corpus/<레지스터> <글 수>편, 문장 <문장 수>개 (measure.py)
 updated: <YYYY-MM-DD>
 ---
@@ -11,7 +11,7 @@ updated: <YYYY-MM-DD>
 
 ## 기본 규칙
 
-- <종결: ~다체 또는 습니다체>
+- <종결: ~다체, 습니다체, 해요체 중 하나. 해요체면 습니다체로 쓰는 인사·감사도 적는다>
 - 한 문장은 보통 <rhythm.typical>자다.
 - <문단을 어떻게 여는지, 어떤 순서로 가는지>
 
