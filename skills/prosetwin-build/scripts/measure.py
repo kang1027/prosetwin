@@ -209,7 +209,9 @@ def main(argv):
     if opts["draft"]:
         rules = draft_rules(result["summary"], opts["register"] or "draft",
                             result["summary"]["absent_ai_phrases"], opts["signature"])
-        Path(opts["draft"]).write_text(json.dumps(rules, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        draft = Path(opts["draft"])
+        draft.parent.mkdir(parents=True, exist_ok=True)
+        draft.write_text(json.dumps(rules, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if opts["json"]:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
