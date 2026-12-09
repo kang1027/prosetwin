@@ -40,16 +40,17 @@ metadata:
 그다음 잰다.
 
 ```bash
-python3 scripts/intake.py scan --json <경로> [<경로> ...]
+python3 scripts/intake.py scan --json --pack <팩> <경로> [<경로> ...]
 ```
 
-글마다 `style`(`formal`, `plain`, `polite`, `noun`, `mixed`, `chat`, `unknown`), `share`(끝맺음 비율), `sentences`, `chars`, `mail_quote`·`signature`(답장 인용·서명을 뗐는지), `ai_phrases`, `fits`(문체가 맞는 레지스터)가 나온다. 숫자는 측정과 같은 코드에서 나오니 손으로 고치지 않는다.
+팩이 아직 없으면 `--pack`을 뺀다. 글마다 `style`(`formal`, `plain`, `polite`, `noun`, `mixed`, `chat`, `unknown`), `share`(끝맺음 비율), `sentences`, `chars`, `mail_quote`·`signature`(답장 인용·서명을 뗐는지), `ai_phrases`, `fits`(문체가 맞는 레지스터, 팩에 있는 것 먼저)가 나온다. 숫자는 측정과 같은 코드에서 나오니 손으로 고치지 않는다.
 
 ## 3. 분류안
 
 글마다 한 곳을 고른다: 레지스터 하나, 보류, 빼기.
 
 - 레지스터는 `fits` 안에서 고른다. 문체가 맞지 않는 레지스터에 넣으면 내 글이 내 규칙에 걸린다.
+- 같은 용도의 레지스터가 팩에 다른 문체로 이미 있으면 `fits`에 `message-polite`처럼 `<용도>-<문체>` 이름이 나온다. 같은 사람이 상대에 따라 습니다체와 해요체를 둘 다 쓰는 경우라서 보류하지 않고 새 레지스터로 제안한다. 1차 확인에서 "기존 `message`는 습니다체라서, 해요체 메시지는 `message-polite`로 따로 만들까요?"처럼 묻고, 사용자가 거절하면 보류한다. 만들면 5단계에서 두 레지스터의 `about`·`use_for`에 언제 쓰는지(처음 연락하는 사람, 아는 사람 등)를 갈라 적는다.
 - 용도는 본문을 읽고 판단한다. 지원 동기·경험 문항이면 `apply`, 받는 사람과 용건이 있으면 `mail`, 짧은 지원 연락이면 `message`, 회고나 글이면 `blog`.
 - `ai_phrases`가 많거나 문장이 매끈하게 따로 노는 글, 받은 메일, 인용이 대부분인 글은 빼기 후보로 둔다. 빼기는 사용자가 확인해야 한다.
 - `fits`가 비면 보류다(`chat`, `mixed`, `noun` 등).

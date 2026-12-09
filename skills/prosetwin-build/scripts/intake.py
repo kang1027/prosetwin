@@ -105,7 +105,25 @@ def load_phrases():
     return json.loads(path.read_text(encoding="utf-8"))["phrases"] if path.is_file() else []
 
 
-def scan_text(text, phrases=()):
+def fits_for(style, pack_registers=None):
+    """이 문체의 글을 넣을 수 있는 레지스터 이름.
+    pack_registers(pack.json의 registers)를 주면 문체가 같은 기존 레지스터를 먼저 들고,
+    같은 용도의 레지스터가 다른 문체로 이미 있으면 '<용도>-<문체>' 새 레지스터를 제안한다."""
+    if style not in STYLES:
+        return []
+    if pack_registers is None:
+        return [r for r, s in REGISTERS.items() if style in s]
+    out = [name for name, reg in pack_registers.items() if reg.get("style") == style]
+    for base, allowed in REGISTERS.items():
+        if style not in allowed or pack_registers.get(base, {}).get("style") == style:
+            continue
+        name = base if base not in pack_registers else "%s-%s" % (base, style)
+        if name not in out and name not in pack_registers:
+            out.append(name)
+    return out
+
+
+def scan_text(text, phrases=(), pack_registers=None):
     """글 하나를 잰다. 파일을 읽지 않는 순수 함수."""
     if is_chat(text):
         return {"kind": "chat", "style": "chat", "share": {}, "sentences": None, "chars": None, "endings": {},
@@ -118,7 +136,7 @@ def scan_text(text, phrases=()):
     return {"kind": "text", "style": style, "share": share, "sentences": st["sentences"],
             "chars": st["prose_chars"], "endings": st["endings"], "mail_quote": quote, "signature": signature,
             "ai_phrases": found, "ai_phrase_hits": sum(found.values()),
-            "fits": [r for r, s in REGISTERS.items() if style in s]}
+            "fits": fits_for(style, pack_registers)}
 
 
 def sources(paths):
@@ -135,11 +153,12 @@ def sources(paths):
     return out
 
 
-def scan(paths):
+def scan(paths, pack=None):
     phrases = load_phrases()
+    regs = read_pack(Path(pack).expanduser()).get("registers", {}) if pack else None
     results = []
     for p in sources(paths):
-        r = scan_text(p.read_text(encoding="utf-8"), phrases)
+        r = scan_text(p.read_text(encoding="utf-8"), phrases, regs)
         results.append(dict({"source": _home(p.resolve()), "name": p.name}, **r))
     return results
 
@@ -256,6 +275,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("scan", help="글마다 문체와 숫자를 잼. 아무것도 쓰지 않음")
     s.add_argument("--json", action="store_true")
+    s.add_argument("--pack", help="이 팩의 레지스터 문체를 보고 fits를 냄")
     s.add_argument("paths", nargs="+")
     default_pack = os.environ.get("PROSETWIN_PACK") or str(Path.home() / "prosetwin")
     a = sub.add_parser("add", help="승인된 글의 본문을 corpus/<레지스터>/에 넣음")
@@ -271,7 +291,7 @@ def main(argv=None):
     h.add_argument("paths", nargs="+")
     args = ap.parse_args(argv)
     if args.cmd == "scan":
-        results = scan(args.paths)
+        results = scan(args.paths, args.pack)
         print(json.dumps(results, ensure_ascii=False, indent=2) if args.json else format_table(results))
     elif args.cmd == "add":
         for p in add(args.pack, args.register, args.paths, args.style, args.force):
