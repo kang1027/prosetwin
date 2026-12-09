@@ -4,8 +4,26 @@
   "about": "prosetwin 예시 팩. 도서관 사서로 일하다 프론트엔드 개발자가 된 가상 인물이다. 글, 프로젝트, 숫자는 모두 지어낸 것이다.",
   "language": "ko",
   "registers": {
-    "blog": {"style": "plain", "about": "개인 블로그. ~다체."},
-    "apply": {"style": "formal", "about": "지원서·자기소개 문항. 습니다체."}
+    "blog": {
+      "style": "plain",
+      "about": "개인 블로그. ~다체.",
+      "use_for": [
+        "개발 회고",
+        "블로그 글"
+      ]
+    },
+    "apply": {
+      "style": "formal",
+      "about": "지원서·자기소개 문항. 습니다체.",
+      "use_for": [
+        "지원 동기",
+        "자기소개서",
+        "경험 문항",
+        "커버레터"
+      ]
+    }
   },
-  "facts": ["facts"]
+  "facts": [
+    "facts"
+  ]
 }
