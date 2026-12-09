@@ -206,8 +206,9 @@ def add(pack, register, paths, style=None, force=False):
             raise SystemExit("%s의 문체를 정할 수 없음. --style %s 중 하나를 줄 것"
                              % (register, "|".join(REGISTERS.get(register, STYLES))))
         want = found.pop()
-    if want not in STYLES:
-        raise SystemExit("%s의 문체를 모름. --style formal|polite|plain을 줄 것" % register)
+    if want not in REGISTERS.get(register, STYLES):
+        raise SystemExit("%s에는 %s 문체를 쓸 수 없음. --style %s 중 하나를 줄 것"
+                         % (register, want, "|".join(REGISTERS.get(register, STYLES))))
     plan = []
     for p, text in scanned:
         r = scan_text(text, phrases)
