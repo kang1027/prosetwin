@@ -97,6 +97,8 @@ class IntakeTest(unittest.TestCase):
             self.assertEqual(reg, {"style": "polite"})
             with self.assertRaises(SystemExit):
                 ik.add(Path(d, "x"), "message", [msgs[0], MAIL])
+            with self.assertRaises(SystemExit):
+                ik.add(Path(d, "y"), "apply", msgs, style="polite")
 
     def test_add_refuses_other_style(self):
         with tempfile.TemporaryDirectory() as d:

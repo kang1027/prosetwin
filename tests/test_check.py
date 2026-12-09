@@ -71,6 +71,7 @@ class PoliteEndingTest(unittest.TestCase):
         self.assertIn("banmal", warns("어제 그 화면 고쳤어.\n", POLITE))
         self.assertNotIn("banmal", warns("어제 그 화면 고쳤어요.\n", POLITE))
         self.assertNotIn("banmal", warns("어제 그 화면 고쳤어.\n"))
+        self.assertNotIn("banmal", warns("자세한 건 페이지.\n\n누구나.\n", POLITE))
 
     def test_formal_rules_still_flag_polite(self):
         self.assertIn("polite", errors("검색 화면을 만들고 있어요.\n"))

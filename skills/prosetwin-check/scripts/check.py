@@ -21,8 +21,8 @@ ERROR, WARN = tk.ERROR, tk.WARN
 STYLES = ("plain", "formal", "polite")
 STYLE_NAME = {"formal": "습니다체", "polite": "해요체", "plain": "~다체"}
 # 해요체 글에서 반말로 보이는 끝맺음. 판정이 어려워 WARN만 낸다.
-BANMAL_END = re.compile(r"([았었였했됐쳤웠겼렸셨갔왔졌]어|[해돼봐줘와워]|[맞좋같괜찮]아|이야|거든|잖아|는데|구나|더라"
-                        r"|[할볼줄갈]게|[할볼줄갈]래|했지|이지|냐)$")
+BANMAL_END = re.compile(r"([았었였했됐쳤웠겼렸셨갔왔졌]어|[해돼봐줘와워]|[맞좋같괜찮]아|이야|거든|잖아|는데|(?<!누)구나|더라"
+                        r"|[할볼줄갈]게|[할볼줄갈]래|했지|냐)$")
 
 
 class RulesError(Exception):
