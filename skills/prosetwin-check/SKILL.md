@@ -26,6 +26,10 @@ python3 scripts/check.py --rules 규칙.json --json 초안.md
 
 다른 Python 프로그램은 `check.check_text(text, rules)`를 불러 `(등급, 줄, 코드, 설명, 문장 조각)` 목록을 받을 수 있다.
 
+## 레지스터 고르기
+
+사용자가 레지스터를 말하지 않았으면 글의 끝맺음과 내용을 `pack.json`의 레지스터마다 적힌 `style`, `about`, `use_for`와 맞춰 고르고, "지원서(apply) 규칙으로 점검합니다"처럼 한 줄로 알린다. 습니다체 글을 `plain` 레지스터로, ~다체 글을 `formal` 레지스터로 점검하지 않는다. 맞는 레지스터가 없거나 둘 이상이면 묻는다. 다른 프로그램이 부를 때는 `--register`나 `--rules`를 그대로 쓴다.
+
 ## 결과 읽기
 
 - **ERROR**는 고친다. 고칠 때는 ERROR가 난 문장만 고치고 나머지는 글자 그대로 둔다.
