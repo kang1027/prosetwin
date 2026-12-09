@@ -23,8 +23,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import textkit as tk  # noqa: E402
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
-# 지원하는 글 종류와 문체. 이 밖의 글은 보류한다.
-REGISTERS = {"apply": "formal", "mail": "formal", "message": "formal", "blog": "plain"}
+# 지원하는 글 종류와 쓸 수 있는 문체. 첫 문체가 기본값이다. 이 밖의 글은 보류한다.
+REGISTERS = {"apply": ("formal",), "mail": ("formal", "polite"), "message": ("formal", "polite"),
+             "blog": ("plain", "polite")}
+STYLES = ("formal", "polite", "plain")
+STYLE_NAME = {"formal": "습니다체", "polite": "해요체", "plain": "~다체"}
 STYLE_SHARE = 0.8
 SUFFIXES = (".md", ".txt")
 QUOTE_START = re.compile(r"^\s*(-{2,}\s*(Original Message|원본 메시지|Forwarded message|전달된 메시지)\s*-{2,}"
@@ -81,8 +84,14 @@ def detect_style(rows):
     if not total:
         return "unknown", {}
     share = {k: round(v / total, 2) for k, v in sorted(counted.items(), key=lambda kv: -kv[1])}
-    top = next(iter(share))
-    return (top if share[top] >= STYLE_SHARE else "mixed"), share
+    raw = {k: v / total for k, v in counted.items()}
+    for style in ("plain", "formal"):
+        if raw.get(style, 0) >= STYLE_SHARE:
+            return style, share
+    # 해요체로 쓰는 사람도 인사와 감사는 습니다체로 쓴다. 둘을 합쳐 80%면 해요체 글로 본다.
+    if raw.get("polite", 0) and raw.get("polite", 0) + raw.get("formal", 0) >= STYLE_SHARE:
+        return "polite", share
+    return "mixed", share
 
 
 def ai_phrases(rows, phrases):
@@ -104,12 +113,12 @@ def scan_text(text, phrases=()):
     body, quote, signature = strip_mail(text)
     rows = tk.body_rows(body) or []
     style, share = detect_style(rows)
-    st = tk.stats(rows, style if style in ("formal", "plain") else "formal")
+    st = tk.stats(rows, style if style in STYLES else "formal")
     found = ai_phrases(rows, phrases)
     return {"kind": "text", "style": style, "share": share, "sentences": st["sentences"],
             "chars": st["prose_chars"], "endings": st["endings"], "mail_quote": quote, "signature": signature,
             "ai_phrases": found, "ai_phrase_hits": sum(found.values()),
-            "fits": [r for r, s in REGISTERS.items() if s == style]}
+            "fits": [r for r, s in REGISTERS.items() if style in s]}
 
 
 def sources(paths):
@@ -187,17 +196,24 @@ def add(pack, register, paths, style=None, force=False):
     pack = Path(pack).expanduser()
     data = read_pack(pack)
     reg = data.setdefault("registers", {}).get(register)
-    want = (reg or {}).get("style") or style or REGISTERS.get(register)
-    if want not in ("formal", "plain"):
-        raise SystemExit("%s의 문체를 모름. --style formal|plain을 줄 것" % register)
     files, phrases = sources(paths), load_phrases()
+    scanned = [(p, p.read_text(encoding="utf-8")) for p in files]
+    want = (reg or {}).get("style") or style
+    if not want:
+        # 새 레지스터는 넣는 글의 문체를 따른다. 글마다 다르면 정하라고 한다.
+        found = {scan_text(t)["style"] for _, t in scanned} & set(REGISTERS.get(register, STYLES))
+        if len(found) != 1:
+            raise SystemExit("%s의 문체를 정할 수 없음. --style %s 중 하나를 줄 것"
+                             % (register, "|".join(REGISTERS.get(register, STYLES))))
+        want = found.pop()
+    if want not in STYLES:
+        raise SystemExit("%s의 문체를 모름. --style formal|polite|plain을 줄 것" % register)
     plan = []
-    for p in files:
-        text = p.read_text(encoding="utf-8")
+    for p, text in scanned:
         r = scan_text(text, phrases)
         if r["style"] != want and not force:
             raise SystemExit("%s: 문체(%s)가 %s 레지스터(%s)와 다름. 보류하거나, 사용자가 원하면 --force"
-                             % (p.name, _style_label(r), register, "습니다체" if want == "formal" else "~다체"))
+                             % (p.name, _style_label(r), register, STYLE_NAME[want]))
         plan.append((p, strip_mail(text)[0]))
     pack.mkdir(parents=True, exist_ok=True)
     if reg is None or not (pack / "pack.json").is_file():
@@ -244,7 +260,7 @@ def main(argv=None):
     a = sub.add_parser("add", help="승인된 글의 본문을 corpus/<레지스터>/에 넣음")
     a.add_argument("--pack", default=default_pack)
     a.add_argument("--register", required=True)
-    a.add_argument("--style", choices=("formal", "plain"))
+    a.add_argument("--style", choices=STYLES)
     a.add_argument("--force", action="store_true")
     a.add_argument("paths", nargs="+")
     h = sub.add_parser("hold", help="지원하지 않는 종류의 글을 held.md에 경로와 이유만 적음")

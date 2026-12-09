@@ -18,7 +18,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import textkit as tk  # noqa: E402
 
 ERROR, WARN = tk.ERROR, tk.WARN
-STYLES = ("plain", "formal")
+STYLES = ("plain", "formal", "polite")
+STYLE_NAME = {"formal": "습니다체", "polite": "해요체", "plain": "~다체"}
+# 해요체 글에서 반말로 보이는 끝맺음. 판정이 어려워 WARN만 낸다.
+BANMAL_END = re.compile(r"([았었였했됐쳤웠겼렸셨갔왔졌]어|[해돼봐줘와워]|[맞좋같괜찮]아|이야|거든|잖아|는데|구나|더라"
+                        r"|[할볼줄갈]게|[할볼줄갈]래|했지|이지|냐)$")
 
 
 class RulesError(Exception):
@@ -157,7 +161,7 @@ def check_text(text, rules, section=None):
         return [(ERROR, 0, "section", "'%s' 제목이 없음" % section, "")]
     if rules.style == "plain":
         return _check_plain(rows, rules)
-    return _check_formal(rows, rules)
+    return _check_formal(rows, rules)  # formal과 polite
 
 
 def _adder(issues):
@@ -291,7 +295,9 @@ def _rhythm(add, spec, st):
 
 
 def _check_formal(rows, R):
-    """습니다체 글(지원서·메시지·메일 등)."""
+    """습니다체 글(지원서·메시지·메일 등)과 해요체 글(polite). 해요체 글에서는 습니다체 문장도 허용한다."""
+    polite = R.style == "polite"
+    want = STYLE_NAME[R.style]
     issues = []
     add = _adder(issues)
     L = R.limit
@@ -316,7 +322,7 @@ def _check_formal(rows, R):
             flush_section()
             state["contrast"], section_start = 0, line_no
             continue
-        if not tk.is_prose_row(raw, "formal"):
+        if not tk.is_prose_row(raw, R.style):
             continue
         prose = tk.unquote(text)
         if first_prose is None:
@@ -354,18 +360,21 @@ def _check_formal(rows, R):
             if re.search(r"(니까요|걸요|안녕하세요)$", end) or tk.is_formal(end):
                 continue
             if tk.POLITE_END.search(end):
-                add(ERROR, line_no, "polite", "해요체 종결. 습니다체로", s)
+                if not polite:
+                    add(ERROR, line_no, "polite", "해요체 종결. 습니다체로", s)
             elif end.endswith("다"):
-                add(ERROR, line_no, "plain-end", "~다체 종결. 습니다체로", s)
+                add(ERROR, line_no, "plain-end", "~다체 종결. %s로" % want, s)
             elif tk.NOUN_END.search(end):
                 # '~임'은 게임·프레임 같은 명사와 구분이 안 되고, '포함'은 명사다. 그런 건 WARN만.
                 if is_list or end.endswith(("임", "포함")):
-                    add(WARN, line_no, "noun-end", "'~함/~임/~됨'으로 끝남. 명사가 아니면 습니다체로", s)
+                    add(WARN, line_no, "noun-end", "'~함/~임/~됨'으로 끝남. 명사가 아니면 %s로" % want, s)
                 else:
-                    add(ERROR, line_no, "plain-end", "'~함/~됨' 종결. 습니다체로", s)
+                    add(ERROR, line_no, "plain-end", "'~함/~됨' 종결. %s로" % want, s)
+            elif polite and not is_list and BANMAL_END.search(end):
+                add(WARN, line_no, "banmal", "반말 종결로 보임. 해요체로", s)
     flush_section()
 
-    st = tk.stats(rows, "formal")
+    st = tk.stats(rows, R.style)
     _rhythm(add, L("rhythm"), st)
     link = L("linking")
     if link and st["sentences"] >= link.get("min_sentences", 8) and st["linked_ratio"] < link.get("min_ratio", 0.55):

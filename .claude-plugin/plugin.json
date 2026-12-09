@@ -1,7 +1,7 @@
 {
   "name": "prosetwin",
   "description": "내가 쓴 한국어 글로 말투 하네스(가이드, 점검 규칙, 견본, 수정 기록)를 만들고, 그 기준으로 쓰고 점검하고 검토하고 배우는 스킬 묶음",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": {
     "name": "kang1027",
     "url": "https://github.com/kang1027"

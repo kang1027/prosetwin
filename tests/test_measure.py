@@ -44,6 +44,18 @@ class MeasureTest(unittest.TestCase):
             for name, text in d:
                 self.assertEqual(ck.check_text(text, rules), [], name)
 
+    def test_polite_draft_lets_own_corpus_pass(self):
+        d = docs("message")
+        s = ms.measure_docs(d, "polite")["summary"]
+        self.assertEqual(s["warnings"], [])
+        self.assertEqual(set(s["endings"]), {"polite", "formal"})
+        rules = ms.draft_rules(s, "message", ms.absent_phrases(d, ["다양한", "할 수 있었습니다"]))
+        ck.validate_rules(rules)
+        self.assertIn("linking", rules["limits"])
+        self.assertEqual(rules["rules"][0]["words"], ["다양한", "할 수 있었습니다"])
+        for name, text in d:
+            self.assertEqual(ck.check_text(text, rules), [], name)
+
     def test_cli_writes_draft(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d, "apply.rules.json")
