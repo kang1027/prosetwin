@@ -14,7 +14,7 @@
 
 - `src/textkit.py`: 문장 나누기, 종결 판정, 문장 잇기 판정. 원본은 여기 하나이고 `tools/sync_shared.py`가 각 스킬의 `scripts/`로 복사한다(복사본은 직접 고치지 않는다). 스킬마다 따로 설치될 수 있어서 상대 경로로 공유하지 않는다.
 - `skills/prosetwin-*/`: 스킬. `SKILL.md`와 그 스킬이 쓰는 `scripts/`, `assets/`.
-  - `prosetwin-build` 팩 만들기(코퍼스 측정, 가이드·규칙 초안, 견본 고르기)
+  - `prosetwin-build` 팩 만들기(글 분류와 확인(`intake.py`), 코퍼스 측정, 가이드·규칙 초안, 견본 고르기)
   - `prosetwin-write` 팩대로 쓰기·고쳐 쓰기. headless 호출은 JSON 하나로 답한다
   - `prosetwin-check` 규칙 점검(`check.py`)
   - `prosetwin-review` 쓴 적 없는 눈으로 사실·기준·말투 검토
