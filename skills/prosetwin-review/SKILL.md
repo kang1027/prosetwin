@@ -3,7 +3,7 @@ name: prosetwin-review
 description: prosetwin 말투 팩으로 쓴 한국어 초안을 쓴 적 없는 눈으로 검토한다. 팩의 사실 노트에 없는 사실·숫자, 심사 기준이나 문항 대비 빠진 것, AI가 쓴 티가 나거나 한국어로 어색한 문장을 짚는다. 고치지 않고 짚기만 한다. "이 초안 검토해 줘", "내가 쓴 것처럼 읽혀?"라고 하거나 다른 프로그램이 입력 JSON을 붙여 `/prosetwin-review review`로 부를 때 쓴다.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # prosetwin 검토
@@ -14,7 +14,7 @@ metadata:
 
 ## 입력
 
-JSON 호출이면 `입력: {...}`으로 온다. 대화면 사용자에게 받은 초안과 팩에서 직접 채운다(팩 찾기는 `prosetwin-write`와 같다).
+JSON 호출이면 `입력: {...}`으로 온다. 대화면 사용자에게 받은 초안과 팩에서 직접 채운다(팩 찾기는 `prosetwin-write`와 같다). 대화에서 레지스터를 말하지 않았으면 초안의 끝맺음과 내용을 `pack.json`의 레지스터마다 적힌 `style`, `about`, `use_for`와 맞춰 고르고 한 줄로 알린다. 맞는 게 없거나 둘 이상이면 묻는다.
 
 - `pack` (또는 `me`): 팩 절대 경로. 아래 경로는 이 밑의 상대 경로다.
 - `register`, `guide`, `exemplars`, `sources`: 쓰기 단계가 받은 것과 같다.

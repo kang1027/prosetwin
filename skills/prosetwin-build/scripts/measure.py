@@ -139,6 +139,9 @@ def draft_rules(summary, register, absent=(), signature=None):
         lim["signature"] = {"regex": signature, "label": "말버릇", "min_chars": 500,
                             "low": math.floor(sq[0] * 0.8 * 10) / 10, "high": math.ceil(sq[4] * 1.25 * 10) / 10,
                             "high_min_chars": 1000, "typical": [round(sq[1], 1), round(sq[3], 1)]}
+    if style == "plain":
+        # ~다체 글에는 습니다체 표현이 나올 수 없으니 후보에서 뺀다.
+        absent = [p for p in absent if not p.endswith("니다")]
     if absent:
         rules["rules"].append({"code": "not-mine", "level": "WARN", "words": list(absent),
                                "message": "'{match}': 내 글에 한 번도 안 나온 표현"})

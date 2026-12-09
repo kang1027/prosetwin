@@ -43,6 +43,21 @@ WARN     1 [not-mine] '원활한': 내 글에 한 번도 안 나온 표현 | 저
 
 `cliche`는 윤하린이 AI 초안을 고친 수정 기록에서 나온 규칙이고, `not-mine`은 윤하린의 코퍼스에 한 번도 나오지 않은 표현이라, 다른 사람의 팩에서는 같은 문장이 걸리지 않을 수 있습니다.
 
+## 흐름
+
+처음 팩을 만들 때는 내 글을 종류별로 나누고, 내가 확인한 분류대로 숫자를 잽니다. 빨간 칸은 내가 고르거나 승인하는 곳입니다.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/build-flow-dark.svg">
+  <img alt="팩 만들기 흐름: 소스를 가져와 본문과 문체 비율을 재고, 에이전트가 용도 분류안을 내면, 분석 페이지나 인터뷰로 확인해 corpus에 넣고, 측정한 가이드와 규칙을 승인하면 쓰기와 점검이 그 레지스터를 씁니다. 네 종류에 들지 않는 글은 보류함으로 갑니다." src="docs/images/build-flow-light.svg">
+</picture>
+
+1. **가져오기**: 파일·폴더 경로나 붙여 넣은 글에서 본문만 떼고, `intake.py`가 글마다 문장 수와 습니다체·~다체 비율을 잽니다. 메일은 답장 인용과 서명을 떼고 잽니다.
+2. **분류안**: 지원서(`apply`), 업무 메일(`mail`), 지원 메시지(`message`), 블로그(`blog`) 중 어디에 넣을지는 에이전트가 판단합니다. 내 글이지만 네 종류에 들지 않는 글(해요체, 반말 채팅, 문체가 섞인 글)은 보류해서 `held.md`에 경로와 이유만 남기고, AI 초안이나 받은 메일처럼 내 글이 아닌 것은 아무 데도 남기지 않고 뺍니다.
+3. **확인**: 페이지를 게시할 수 있는 에이전트(Claude 등)는 분석 페이지로, 그렇지 않은 에이전트는 인터뷰로 분류안을 묻는데, 묻는 결정과 순서는 같습니다. 페이지에는 원문 없이 파일 이름, 숫자, 근거 한 줄만 올리고, 고른 결정은 복사해서 대화에 붙여 넣습니다. 승인한 글만 답장 인용과 서명을 뗀 본문으로 `corpus/<레지스터>/`에 들어갑니다.
+4. **측정**: `measure.py`가 문장 길이와 문장 잇기 비율로 가이드와 규칙 초안을 만들면, 내 글이 그 규칙에 걸리지 않는지 점검기로 먼저 확인합니다. 그다음 숫자와 표현 후보, 견본을 같은 방식(페이지나 인터뷰)으로 보여 주고 승인을 받습니다.
+5. **쓰기·점검**: 부탁한 글의 종류를 `pack.json`의 레지스터 설명(`about`, `use_for`)과 맞춰 레지스터를 고르고, "지원서(apply) 레지스터로 씁니다"처럼 한 줄로 알립니다. 다른 프로그램에서 부를 때는 레지스터를 직접 넘깁니다.
+
 ## 설치
 
 ### 모든 에이전트 (Skills CLI)
@@ -86,7 +101,7 @@ Claude Code, Codex, Cursor 등 [Skills CLI](https://github.com/vercel-labs/skill
 
 | 스킬 | 하는 일 | 스크립트 | 상태 |
 |---|---|---|---|
-| `prosetwin-build` | 코퍼스 측정, 가이드·규칙 초안, 견본 고르기 | `measure.py` | 스크립트는 테스트됨, 대화 흐름은 실험 |
+| `prosetwin-build` | 글 분류, 코퍼스 측정, 가이드·규칙 초안, 견본 고르기 | `intake.py`, `measure.py` | 스크립트는 테스트됨, 분류·확인 대화 흐름은 실험 |
 | `prosetwin-write` | 팩대로 쓰기·고쳐 쓰기, 다른 프로그램용 JSON 모드 | 없음 | 예시 팩으로 확인함 |
 | `prosetwin-check` | 규칙 파일로 점검 | `check.py` | 테스트됨 |
 | `prosetwin-review` | 사실·심사 기준·말투 검토, 고치지 않음 | 없음 | 예시 팩으로 확인함 |
@@ -107,11 +122,12 @@ Claude Code, Codex, Cursor 등 [Skills CLI](https://github.com/vercel-labs/skill
   edits/                          수정 기록
   blind/                          블라인드 테스트 결과
   facts/                          사실 노트. 쓰기·검토가 숫자와 이름을 여기서만 가져옴
+  held.md                         보류한 글의 경로와 이유. 원문은 넣지 않음
 ```
 
 - 팩 형식: [docs/pack-format.md](docs/pack-format.md)
 - 규칙 파일 형식: [docs/rules-format.md](docs/rules-format.md)
-- 예시: [examples/persona-pack](examples/persona-pack) (가상 인물, 글과 숫자 모두 지어낸 것)
+- 예시: [examples/persona-pack](examples/persona-pack) (가상 인물, 글과 숫자 모두 지어낸 것), 분류 단계 예시 소스 [examples/inbox](examples/inbox) (메일, 채팅, AI 초안)
 
 ## 원칙
 
@@ -142,7 +158,7 @@ issues = check.check_text(text, rules)   # [(등급, 줄, 코드, 설명, 문장
 
 ## 한계
 
-- 한국어 전용입니다. 문체는 `plain`(~다체)과 `formal`(습니다체)만 지원하고, 해요체·반말 레지스터는 아직 없습니다.
+- 한국어 전용입니다. 문체는 `plain`(~다체)과 `formal`(습니다체)만 지원하고, 해요체·반말 글은 레지스터로 만들지 않고 분류 단계에서 보류합니다.
 - 문장 잇기 판정은 연결어미 목록과 쉼표로 하는 근사입니다. 형태소 분석을 하지 않습니다.
 - 코퍼스가 적으면 숫자가 흔들립니다. `measure.py`가 경고를 냅니다.
 

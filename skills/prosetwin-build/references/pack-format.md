@@ -1,7 +1,7 @@
 <!-- 이 파일은 docs/pack-format.md의 복사본이다. 고칠 때는 원본을 고치고 tools/sync_shared.py를 돌린다. -->
 # 팩 형식 (format 1)
 
-팩은 사용자 컴퓨터의 폴더 하나다. prosetwin은 팩을 읽고, `prosetwin-learn`과 `prosetwin-blind`만 `edits/`, `blind/`에 새 파일을 쓴다. 가이드와 규칙은 사용자가 승인했을 때만 바뀐다.
+팩은 사용자 컴퓨터의 폴더 하나다. prosetwin은 팩을 읽고, `prosetwin-build`가 `corpus/`와 `held.md`에, `prosetwin-learn`과 `prosetwin-blind`가 `edits/`, `blind/`에 새 파일을 쓴다. 가이드와 규칙은 사용자가 승인했을 때만 바뀐다.
 
 ```
 pack.json
@@ -12,21 +12,50 @@ exemplars/<레지스터>-<이름>.md
 edits/<날짜>-<이름>.md
 blind/<날짜>-<레지스터>.md
 facts/*.md
+held.md
 ```
 
 ## pack.json
 
 ```json
 {"format": 1, "name": "윤하린", "language": "ko",
- "registers": {"blog": {"style": "plain"}, "apply": {"style": "formal"}},
+ "registers": {
+   "apply": {"style": "formal", "about": "지원서·자기소개 문항. 습니다체.",
+             "use_for": ["지원 동기", "자기소개서", "경험 문항", "커버레터"]},
+   "blog": {"style": "plain", "about": "개인 블로그. ~다체.", "use_for": ["개발 회고", "블로그 글"]}},
  "facts": ["facts"]}
 ```
 
-`facts`는 쓰기·검토가 사실을 찾는 폴더 목록이다(팩 기준 상대 경로).
+- `style`: `formal`(습니다체) 또는 `plain`(~다체). `measure.py`와 `intake.py`가 읽는다.
+- `about`: 레지스터 한 줄 설명. `use_for`: 이 레지스터로 쓰는 글의 예. 둘 다 사람과 에이전트가 읽는 값이고, 대화에서 부탁받은 글의 레지스터를 고를 때 쓴다. 스크립트는 읽지 않는다.
+- `facts`는 쓰기·검토가 사실을 찾는 폴더 목록이다(팩 기준 상대 경로).
+
+### 지원하는 레지스터
+
+| 레지스터 | 글 | 문체 |
+|---|---|---|
+| `apply` | 지원서, 자기소개 | `formal` |
+| `mail` | 업무 메일 | `formal` |
+| `message` | 지원 메시지, DM | `formal` |
+| `blog` | 블로그 | `plain` |
+
+이름은 바꿔도 되지만 문체는 둘 중 하나여야 한다. 해요체, 반말, 채팅은 레지스터로 만들지 않고 보류한다.
 
 ## corpus
 
 사용자가 직접 쓴 글만. 파일 하나에 글 하나. 마크다운 그대로 두면 제목, 코드 블록, 표, 인용은 측정에서 빠진다.
+
+`intake.py add`로 넣으면 메일 답장 인용과 맨 끝 서명을 뗀 본문이 들어간다. 글의 문체가 레지스터 문체와 다르면(습니다체 80% 미만 등) 넣지 않는다. 내 글이 내 규칙에 걸리지 않게 하기 위해서다.
+
+## held.md
+
+내가 쓴 글이지만 지원하지 않는 종류(해요체, 반말, 채팅, 문체가 섞인 글)라 코퍼스에 넣지 않은 글. `intake.py hold`가 쓴다. 원문은 옮기지 않고 경로와 이유만 적는다.
+
+```markdown
+- 2026-12-09 `~/Downloads/카톡-스터디방.txt`: 반말 채팅
+```
+
+AI 초안, 받은 메일, 남이 쓴 글처럼 내 글이 아닌 것은 보류가 아니라 빼기다. 팩 어디에도 남기지 않는다.
 
 ## exemplars
 

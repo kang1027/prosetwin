@@ -3,7 +3,7 @@ name: prosetwin-blind
 description: 사용자의 견본 문단과 클론(prosetwin-write)이 같은 주제로 쓴 문단을 섞어, 사용자가 자기 글과 클론을 가려낼 수 있는지 블라인드 테스트를 한다. "블라인드 테스트 해 줘", "클론이 나처럼 쓰는지 시험해 보자"라고 할 때 쓴다. 클론을 내 글로 본 비율이 50% 이상이면 통과다.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # prosetwin 블라인드 테스트
