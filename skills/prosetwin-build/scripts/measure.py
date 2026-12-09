@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import textkit as tk  # noqa: E402
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
-MIN_SENTENCES = {"plain": 8, "formal": 6}
+MIN_SENTENCES = {"plain": 8, "formal": 6, "polite": 6}
 FIRST_WORD = re.compile(r"^[^\s,.]+")
 
 
@@ -92,8 +92,9 @@ def _warnings(s):
     if s["documents_counted"] < 3:
         out.append("문장이 충분한 글이 %d개뿐임. 숫자를 기준으로 쓰기엔 적음" % s["documents_counted"])
     main = max(s["endings"], key=s["endings"].get) if s["endings"] else None
-    want = "formal" if s["style"] == "formal" else "plain"
-    if main and main != want:
+    want = s["style"]
+    # 해요체 글에는 습니다체 문장이 섞여도 된다.
+    if main and main != want and not (want == "polite" and main == "formal"):
         out.append("가장 많은 종결이 %s임. style(%s)이 이 글들과 맞는지 볼 것" % (main, s["style"]))
     return out
 
@@ -123,16 +124,16 @@ def draft_rules(summary, register, absent=(), signature=None):
         margin = max(3, round((q[3] - q[1]) / 2))
         rhythm = {"min_sentences": MIN_SENTENCES[style], "min": math.floor(q[0]) - margin,
                   "typical": [round(q[1]), round(q[3])]}
-        if style == "formal":
+        if style != "plain":
             rhythm["max"] = math.ceil(q[4]) + margin
         lim["rhythm"] = rhythm
     lq = summary["linked_ratio_doc"]
-    if lq and style == "formal":
+    if lq and style != "plain":
         lim["linking"] = {"min_sentences": 8, "min_ratio": round(max(0.0, math.floor(lq[0] * 100) / 100 - 0.05), 2),
                           "level": "ERROR", "typical": [round(lq[1], 2), round(lq[3], 2)]}
         lim["flat_run"] = {"run": 3, "level": "ERROR"}
     tq = summary["thing_per_1000_doc"]
-    if tq and style == "formal":
+    if tq and style != "plain":
         lim["thing"] = {"min_chars": 300, "max_per_1000": round(max(tq[4] * 1.25, 3.0), 1)}
     sq = summary.get("signature_per_1000_doc")
     if signature and sq:
@@ -188,8 +189,8 @@ def load_docs(opts):
         paths = sorted((pack / "corpus" / opts["register"]).glob("*.md"))
     else:
         paths = [Path(p) for p in opts["paths"]]
-    if opts["style"] not in ("plain", "formal"):
-        raise SystemExit("--style plain|formal을 주거나 pack.json에 적을 것")
+    if opts["style"] not in MIN_SENTENCES:
+        raise SystemExit("--style plain|formal|polite를 주거나 pack.json에 적을 것")
     if not paths:
         raise SystemExit("잴 글이 없음")
     return [(p.name, p.read_text(encoding="utf-8")) for p in paths]

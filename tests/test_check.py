@@ -55,6 +55,27 @@ class FormalEndingTest(unittest.TestCase):
         self.assertEqual(errors("\"빨리 만들고 자주 고쳐라\"라는 말을 기준으로 삼습니다.\n"), set())
 
 
+POLITE = dict(FORMAL, register="message", style="polite")
+
+
+class PoliteEndingTest(unittest.TestCase):
+    def test_polite_and_formal_pass(self):
+        text = "안녕하세요, 윤하린이에요.\n검색 화면을 만들고 있어요.\n시간 되실까요?\n감사합니다.\n"
+        self.assertEqual(errors(text, POLITE), set())
+
+    def test_plain_and_noun_endings_are_errors(self):
+        self.assertIn("plain-end", errors("검색 화면을 만들었다.\n", POLITE))
+        self.assertIn("plain-end", errors("검색 화면을 설계함.\n", POLITE))
+
+    def test_banmal_warns(self):
+        self.assertIn("banmal", warns("어제 그 화면 고쳤어.\n", POLITE))
+        self.assertNotIn("banmal", warns("어제 그 화면 고쳤어요.\n", POLITE))
+        self.assertNotIn("banmal", warns("어제 그 화면 고쳤어.\n"))
+
+    def test_formal_rules_still_flag_polite(self):
+        self.assertIn("polite", errors("검색 화면을 만들고 있어요.\n"))
+
+
 class FormalRuleTest(unittest.TestCase):
     def test_word_and_sentence_end_rules(self):
         self.assertIn("cliche", errors("열정을 가지고 일하겠습니다.\n"))
@@ -106,7 +127,7 @@ class PlainTest(unittest.TestCase):
 
 class PersonaPackTest(unittest.TestCase):
     def test_persona_corpus_passes_its_own_rules(self):
-        for register in ("blog", "apply"):
+        for register in ("blog", "apply", "message"):
             rules = ck.Rules(ck.load_rules(register, pack=str(PACK)))
             for path in sorted((PACK / "corpus" / register).glob("*.md")):
                 found = ck.check_text(path.read_text(encoding="utf-8"), rules)

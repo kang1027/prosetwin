@@ -111,11 +111,11 @@ def only_section(rows, section):
 
 
 def is_prose_row(raw, style):
-    """문장 통계에 넣을 줄인가. 제목·표·그림·괄호 메모 줄, plain 문체의 인용 줄은 뺀다."""
+    """문장 통계에 넣을 줄인가. 제목·표·그림·괄호 메모 줄(formal·polite), plain 문체의 인용 줄은 뺀다."""
     s = raw.strip()
     if not s or s.startswith(("#", "|", "!")):
         return False
-    if style == "formal" and s.startswith("(") and s.endswith(")"):
+    if style != "plain" and s.startswith("(") and s.endswith(")"):
         return False
     if style == "plain" and s.startswith(">"):
         return False
@@ -123,8 +123,8 @@ def is_prose_row(raw, style):
 
 
 def is_counted_line(raw, style):
-    """문장 길이·문장 잇기 비율에 넣을 줄인가. formal 문체는 목록과 '라벨:' 줄을 뺀다."""
-    if style != "formal":
+    """문장 길이·문장 잇기 비율에 넣을 줄인가. formal·polite 문체는 목록과 '라벨:' 줄을 뺀다."""
+    if style == "plain":
         return True
     return LIST_ITEM.match(raw) is None and not is_label_line(raw)
 
@@ -137,7 +137,7 @@ def is_label_line(raw):
 
 def counted_sentences(rows, style):
     """문장 길이·문장 잇기 비율에 넣는 문장. 끝을 뗀 문장 목록.
-    formal은 줄마다 나누고 목록·라벨 줄을 뺀다. plain은 본문을 한데 이어 붙여 나눈다."""
+    formal·polite는 줄마다 나누고 목록·라벨 줄을 뺀다. plain은 본문을 한데 이어 붙여 나눈다."""
     if style == "plain":
         return [tail(x) for x in sentences(prose_text(rows, style)) if re.search(r"[가-힣]", x)]
     out = []
