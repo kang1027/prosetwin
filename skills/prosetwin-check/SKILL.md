@@ -3,7 +3,7 @@ name: prosetwin-check
 description: 한국어 글을 사용자의 prosetwin 팩에 있는 레지스터별 규칙 파일로 점검한다. 종결 어미, 문장 잇기, 문장 길이, 말버릇 밀도, 사용자가 막은 표현을 스크립트로 보고 ERROR와 WARN을 낸다. "내 말투 규칙으로 점검해 줘", "이 초안 check 돌려 줘"라고 하거나 다른 prosetwin 스킬이 쓴 글을 확인할 때 쓴다. API 키 없이 돈다.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # prosetwin 점검

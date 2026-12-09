@@ -3,7 +3,7 @@ name: prosetwin-write
 description: 사용자의 prosetwin 말투 팩(레지스터 가이드, 견본, 사실 노트)대로 한국어 글을 쓰거나 고쳐 쓴다. 지원서, 자기소개, 메일, 블로그 글을 "내 말투로 써 줘", "내가 쓴 것처럼 고쳐 줘"라고 할 때, 또는 다른 프로그램이 모드와 입력 JSON을 붙여 `/prosetwin-write write`로 부를 때 쓴다. 팩에 없는 사실은 지어내지 않고 unknowns로 돌려준다.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # prosetwin 쓰기

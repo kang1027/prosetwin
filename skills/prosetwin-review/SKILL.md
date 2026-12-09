@@ -3,7 +3,7 @@ name: prosetwin-review
 description: prosetwin 말투 팩으로 쓴 한국어 초안을 쓴 적 없는 눈으로 검토한다. 팩의 사실 노트에 없는 사실·숫자, 심사 기준이나 문항 대비 빠진 것, AI가 쓴 티가 나거나 한국어로 어색한 문장을 짚는다. 고치지 않고 짚기만 한다. "이 초안 검토해 줘", "내가 쓴 것처럼 읽혀?"라고 하거나 다른 프로그램이 입력 JSON을 붙여 `/prosetwin-review review`로 부를 때 쓴다.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # prosetwin 검토

@@ -3,7 +3,7 @@ name: prosetwin-learn
 description: AI 초안과 사용자가 고친 최종본을 비교해 prosetwin 팩의 edits/에 수정 기록(수정률, 바뀐 문장)을 남기고, 쌓인 기록에서 가이드·점검 규칙에 넣을 후보를 낸다. "이렇게 고쳤어, 기록해 둬", "고친 거 보고 규칙 뽑아 줘", "클론이 나아지고 있어?"라고 할 때 쓴다. 후보만 내고, 사용자가 승인한 것만 반영한다.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # prosetwin 배우기
